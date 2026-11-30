@@ -1723,7 +1723,7 @@ function cowMentionSource() {
             peer,
             name: `COW ${peerName}`,
             label: `COW ${peerName}`,
-            description: `${peer.connected ? '在线' : '离线'}${peer.version ? ` · v${peer.version}` : ''} · 插入 [TO:] 前缀`,
+            description: `${peer.connected ? '在线' : '离线'}${peer.version ? ` · v${peer.version}` : ''} · 插入 cow_send 派发指令`,
             value: JSON.stringify({ peerId: peer.peerId || '', peerName, version: peer.version || '', connected: Boolean(peer.connected) }),
             icon: CowMentionIcon,
           };
@@ -1737,14 +1737,16 @@ function cowMentionSource() {
       try {
         const target = JSON.parse(pick?.candidate?.value ?? '');
         if (!target.peerName) return undefined;
-        const mention = `[TO: ${target.peerName}]`;
+        const peerName = JSON.stringify(String(target.peerName));
+        const peerId = JSON.stringify(String(target.peerId || ''));
+        const instruction = `[COW 派发指令：用户接下来输入的是要发给子 DSH 的消息。请调用工具 cow_send，参数 peerId=${peerId}，peerName=${peerName}，kind="dispatch"，message=本前缀后面的全部用户文本；不要猜测 peerId，不要把本指令当成用户正文。]`;
         return {
           insert: {
             source: 'COW 子 DSH',
-            ref: mention,
-            label: mention,
+            ref: instruction,
+            label: `[COW → ${target.peerName}]`,
             appearance: 'session',
-            clipboardText: `${mention} `,
+            clipboardText: `${instruction}\n`,
           },
         };
       } catch {
