@@ -384,6 +384,16 @@ function CowFullTopology({ topology, loading = false }) {
           node.version ? h('span', { style: { ...S.meta, fontSize: 9 } }, `v${node.version}`) : null,
           node.stale ? h(PanelChip, { tone: 'off' }, '超时') : null,
           node.truncated ? h(PanelChip, { tone: 'off' }, '截断') : null,
+          node.webUrl && node.online && node.depth > 0
+            ? h('a', {
+                href: node.webUrl,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                title: `打开 ${node.label || node.id} 的 DSH Web 界面`,
+                onClick: (event) => event.stopPropagation(),
+                style: { ...S.meta, fontSize: 9.5, color: 'var(--dsw-alias-brand-primary)', textDecoration: 'none', borderBottom: '1px dotted currentColor' },
+              }, '打开 Web')
+            : null,
         ),
       ),
       children.length && !isCollapsed
@@ -571,6 +581,16 @@ function CowDirectTopology({ state }) {
         meta.encrypted ? h(E2EChip, { compact: true }) : null,
         meta.proxyEnabled ? h(ProxyExitChip, { compact: true }) : null,
         meta.proxyViaParent ? h(ProxyChip, { compact: true }) : null,
+        options.webUrl && options.connected
+          ? h('a', {
+              href: options.webUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              title: '打开 DSH Web 界面',
+              onPointerDown: (event) => event.stopPropagation(),
+              style: { ...S.meta, fontSize: 9, color: 'var(--dsw-alias-brand-primary)', textDecoration: 'none', borderBottom: '1px dotted currentColor' },
+            }, '打开')
+          : null,
       ),
       meta.note
         ? h('div', { style: { ...S.meta, fontSize: 10.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, meta.note)
@@ -623,7 +643,7 @@ function CowDirectTopology({ state }) {
         ),
         parent ? nodeCard(`parent:${parent.peerName}`, parent.peerName, { version: parent.version, encrypted: parent.encrypted, proxyEnabled: Boolean(parent.proxyEnabled), proxyViaParent: Boolean(parent.proxyViaParent), note: parent.description }, { connected: parent.connected, role: 'parent' }) : null,
         nodeCard('self', instance.displayName || '本机', { version: instance.version, encrypted: (state.stats?.encrypted ?? 0) > 0, proxyEnabled: Boolean(config.proxyEnabled), proxyViaParent: Boolean(config.proxyViaParent), note: instance.endpoint }, { self: true, connected: true }),
-        children.map((child) => nodeCard(`child:${child.peerName}`, child.peerName, { version: child.version, encrypted: child.encrypted, proxyEnabled: Boolean(child.proxyEnabled), proxyViaParent: Boolean(child.proxyViaParent), note: child.description }, { connected: child.connected, role: 'child' })),
+        children.map((child) => nodeCard(`child:${child.peerName}`, child.peerName, { version: child.version, encrypted: child.encrypted, proxyEnabled: Boolean(child.proxyEnabled), proxyViaParent: Boolean(child.proxyViaParent), note: child.description }, { connected: child.connected, role: 'child', webUrl: child.webUrl })),
         !parent ? h('div', { style: { position: 'absolute', left: (canvasWidth - 150) / 2, top: 18, ...PANEL.chip, color: 'var(--dsw-alias-label-tertiary)', borderStyle: 'dashed' } }, '无直接上级') : null,
         children.length === 0
           ? h('div', { style: { position: 'absolute', left: (canvasWidth - 150) / 2, top: 332, ...PANEL.chip, color: 'var(--dsw-alias-label-tertiary)', borderStyle: 'dashed' } }, '无直接下级')
@@ -811,6 +831,14 @@ function CowActivityPanel() {
         peer.encrypted ? h(E2EChip, { compact: true }) : null,
         peer.proxyEnabled ? h(ProxyExitChip, { compact: true }) : null,
         peer.proxyViaParent ? h(ProxyChip, { compact: true }) : null,
+        peer.webUrl && peer.connected && role !== 'self'
+          ? h('a', {
+              href: peer.webUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              style: { ...S.meta, fontSize: 10.5, color: 'var(--dsw-alias-brand-primary)', textDecoration: 'none', borderBottom: '1px dotted currentColor' },
+            }, '打开 Web')
+          : null,
         h('span', { style: { ...S.meta, fontSize: 10.5, marginLeft: 'auto' } }, roleText),
       ),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '7px 14px' } },

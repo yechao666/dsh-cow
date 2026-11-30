@@ -45,10 +45,11 @@ function backoffMs(attempts) {
  *   logger?: object,
  *   home?: string,
  *   now?: () => number,
+ *   getWebUrl?: () => string,
  * }} deps
  */
 export class Channel {
-  constructor({ ctx, resolveConfig, peers, instance, authorize, onEvent, onPeer, onOffline, logger, home, now }) {
+  constructor({ ctx, resolveConfig, peers, instance, authorize, onEvent, onPeer, onOffline, logger, home, now, getWebUrl }) {
     this.ctx = ctx;
     this.resolveConfig = resolveConfig;
     this.peers = peers;
@@ -59,6 +60,7 @@ export class Channel {
     this.onOffline = onOffline;
     this.logger = logger ?? console;
     this.now = now ?? (() => Date.now());
+    this.getWebUrl = getWebUrl;
     this.home = home;
     this.conns = new Map();
     this.outbox = new Map();
@@ -553,6 +555,7 @@ export class Channel {
           description: this.instance.description ?? '',
           department: String(this.resolveConfig?.().department ?? ''),
           owner: String(this.resolveConfig?.().owner ?? ''),
+          webUrl: String(this.getWebUrl?.() ?? ''),
           proxyEnabled: Boolean(this.resolveConfig?.().proxyEnabled),
           proxyViaParent: Boolean(this.resolveConfig?.().proxyViaParent),
         },
@@ -705,6 +708,7 @@ export class Channel {
               description: this.instance.description ?? '',
               department: String(this.resolveConfig?.().department ?? ''),
               owner: String(this.resolveConfig?.().owner ?? ''),
+              webUrl: String(this.getWebUrl?.() ?? ''),
               proxyEnabled: Boolean(this.resolveConfig?.().proxyEnabled),
               proxyViaParent: Boolean(this.resolveConfig?.().proxyViaParent),
             },

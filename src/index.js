@@ -241,7 +241,18 @@ export function apply(ctx, rawConfig = {}) {
     }
   };
 
-  channel = new Channel({ ctx, resolveConfig: resolve, peers, instance, authorize, onEvent, onPeer, logger, home });
+  channel = new Channel({
+    ctx, resolveConfig: resolve, peers, instance, authorize, onEvent, onPeer, logger, home,
+    getWebUrl: () => {
+      const base = String(carrier?.endpoint?.() ?? '').trim();
+      if (!base) return '';
+      try {
+        const connection = ctx.get?.('connection', false);
+        if (connection?.authenticatedUrl) return String(connection.authenticatedUrl(base));
+      } catch { /* 旧宿主没有 connection 服务 */ }
+      return base;
+    },
+  });
   netGateway = new NetGateway({ instance, peers, resolveConfig: resolve, logger });
   proxyRuntime = new ProxyRuntime({ instance, resolveConfig: resolve, peers, channel, logger });
   files = new FileExchange({ instance, channel, peers, resolveConfig: resolve, logger, activity });

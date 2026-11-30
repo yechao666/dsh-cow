@@ -36,6 +36,14 @@ test('sanitizeSubtree 裁剪字段、限制节点并去掉环路', () => {
   assert.equal(truncated, false);
 });
 
+test('拓扑节点携带 webUrl，供主端打开子 DSH Web', () => {
+  const node = childNode({ peer: { label: '子', peerId: 'cow_child' }, status: { state: 'connected', node: { version: '1.34.0', webUrl: 'http://192.168.1.130:7802/' } } });
+  assert.equal(node.webUrl, 'http://192.168.1.130:7802/');
+  const { tree } = sanitizeSubtree({ id: 'root', children: [{ id: 'child', webUrl: 'http://192.168.1.130:7802/' }] });
+  assert.equal(tree.children[0].webUrl, 'http://192.168.1.130:7802/');
+  assert.equal(flatten(tree).nodes[1].webUrl, 'http://192.168.1.130:7802/');
+});
+
 test('flatten 输出节点、边和统计', () => {
   const root = {
     id: 'self', label: '本机', children: [

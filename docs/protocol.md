@@ -32,7 +32,7 @@ proof = sha256(nonce + ":" + hashJoinPassword(password, salt))
   "protocol": "cow/v1",
   "peerId": "cow_…",
   "displayName": "叶超的MacMini",
-  "node": { "uuid": "…", "version": "1.34.0", "description": "…" },
+  "node": { "uuid": "…", "version": "1.34.1", "description": "…" },
   "ackSeq": 0,
   "enc": 1,
   "proof": "…"
@@ -53,7 +53,7 @@ proof = sha256(nonce + ":" + hashJoinPassword(password, salt))
 
 | type | 方向 | 字段 | 说明 |
 |---|---|---|---|
-| `hello` / `welcome` | 双向 | `protocol, peerId, instanceId（旧别名）, displayName, node{uuid,version,description}, ackSeq, enc, proof` | 握手 |
+| `hello` / `welcome` | 双向 | `protocol, peerId, instanceId（旧别名）, displayName, node{uuid,version,description,webUrl}, ackSeq, enc, proof` | 握手；webUrl 供主端打开子端 Web，不做隧道 |
 | `auth.challenge` | 接受方 → 拨号方 | `nonce, salt` | 挑战 |
 | `event` | 双向 | `seq, msgId, at, expiresAt?, idempotencyKey?, event, payload` | 业务事件；过期帧只 ack，不执行 |
 | `topo.req` | 上级 → 直接下级 | `id, depth, timeoutMs, maxNodes`（加密时 `enc`） | 只向下采集子树；子端不能反向调查父端 |
@@ -207,7 +207,7 @@ key = HKDF-SHA256(base = passwordHash, salt = nonce, info = "cow/v1/e2e", 32)
   "peerName": "子 DSH-A",
   "package": {
     "name": "dsh-cow",
-    "version": "1.34.0",
+    "version": "1.34.1",
     "url": "http://main:60001/cow/v1/plugin/package",
     "sha256": "…"
   }
