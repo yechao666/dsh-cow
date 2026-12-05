@@ -902,6 +902,13 @@ function CowActivityPanel() {
         h(PanelChip, { tone: 'brand' }, `${encryptedCount} 加密`),
         pending.length ? h(PanelChip, { tone: 'brand', title: '由被询问节点的 Agent 处理（可请示上级或让用户在本机界面回答）' }, `${pending.length} 询问中`) : null,
         deadLetters.total ? h(PanelChip, { tone: 'off', title: '过期或队列溢出、不再执行的消息' }, `${deadLetters.total} 死信`) : null,
+        h('a', {
+          href: '/cow-remote',
+          target: '_blank',
+          rel: 'noreferrer',
+          title: '打开远端 SubAgent / Team 工作台',
+          style: { ...S.secondary, height: 28, padding: '0 10px', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' },
+        }, '远端工作台'),
         h('button', { type: 'button', style: { ...S.secondary, height: 28, padding: '0 10px', fontSize: 11.5 }, onClick: () => void runDoctor() }, '诊断包'),
         h('button', { type: 'button', style: { ...S.secondary, height: 28, padding: '0 10px', fontSize: 11.5 }, onClick: () => { void load(); }, disabled: loading }, loading ? '刷新中…' : '刷新'),
       ),
