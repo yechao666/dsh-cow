@@ -154,7 +154,12 @@ export function apply(ctx, rawConfig = {}) {
     return true;
   };
 
+  const remoteEventHandlers = new Set();
+
   const onEvent = ({ from, peerId, event }) => {
+    for (const handler of [...remoteEventHandlers]) {
+      try { handler({ from, peerId, event }); } catch (error) { logger.warn(`[dsh-cow] remote event handler 失败：${error?.message ?? error}`); }
+    }
     const type = String(event?.type ?? '');
     const payload = event?.payload ?? {};
     if (type === 'msg.dispatch') {
@@ -253,6 +258,24 @@ export function apply(ctx, rawConfig = {}) {
       return base;
     },
   });
+
+  // 伴生插件入口：只开放传输与组织查询，不把内部 Channel 暴露给业务插件。
+  try {
+    ctx.provide('cowRemote', {
+      instance,
+      send: (target, event, options) => channel.send(target, event, options),
+      onEvent: (handler) => {
+        remoteEventHandlers.add(handler);
+        return () => remoteEventHandlers.delete(handler);
+      },
+      listPeers: () => peers.list(),
+      getPeer: (label) => peers.get(label),
+      status: (label) => channel.status(label),
+      collectTopology: (options) => channel.collectTopology(options),
+    });
+  } catch (error) {
+    logger.warn(`[dsh-cow] 暴露 cowRemote 服务失败：${error?.message ?? error}`);
+  }
   netGateway = new NetGateway({ instance, peers, resolveConfig: resolve, logger });
   proxyRuntime = new ProxyRuntime({ instance, resolveConfig: resolve, peers, channel, logger });
   files = new FileExchange({ instance, channel, peers, resolveConfig: resolve, logger, activity });
