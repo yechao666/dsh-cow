@@ -712,6 +712,15 @@ function CowActivityPanel() {
     return () => clearInterval(timer);
   }, [loadTopology]);
 
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setToolMessage('已复制插件包下载地址。');
+    } catch {
+      setError('复制失败，请手动选择插件包地址');
+    }
+  };
+
   const runDoctor = async () => {
     setToolMessage('正在生成诊断包…');
     try {
@@ -730,6 +739,8 @@ function CowActivityPanel() {
   const installedVersion = String(state.installedVersion || instance.installedVersion || instance.version || '');
   const runningVersion = String(instance.version || '');
   const versionMismatch = Boolean(installedVersion && runningVersion && installedVersion !== runningVersion);
+  const packageUrl = api('package');
+
   const config = state.config ?? {};
   const peers = state.peers ?? [];
   const children = peers.filter((peer) => peer.relation !== 'parent');
@@ -978,6 +989,15 @@ function CowActivityPanel() {
               h(PanelKV, { rows: [
                 ['唯一标识', h('span', { style: S.mono }, instance.uuid || instance.peerId || '-')],
                 ['WebSocket', endpoint],
+                ['插件包下载', h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexWrap: 'wrap' } },
+                  h('a', {
+                    href: packageUrl,
+                    download: `dsh-cow-${installedVersion || instance.version || 'latest'}.tgz`,
+                    title: '点击下载 dsh-cow 插件包',
+                    style: { ...S.mono, fontSize: 10.5, color: 'var(--dsw-alias-brand-primary)', textDecoration: 'none', borderBottom: '1px dotted currentColor', wordBreak: 'break-all' },
+                  }, packageUrl),
+                  h('button', { type: 'button', style: { ...S.secondary, height: 22, padding: '0 7px', fontSize: 10 }, onClick: () => void copyText(packageUrl) }, '复制'),
+                )],
                 ['工作区根目录', config.allowedRoots || '-'],
                 ['子会话 preset', config.agentPreset || 'profile 默认'],
               ] }),
