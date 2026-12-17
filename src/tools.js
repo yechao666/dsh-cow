@@ -338,7 +338,7 @@ export function createToolDefinitions({ instance, channel, peers, files, doctor,
           diagnostics: {
             runningVersion: instance.version ?? '',
             installedVersion: installedVersion(),
-            peers: peers.list().map((peer) => {
+            peers: peers.list().filter((peer) => channel.status(peer.label).state === 'connected').map((peer) => {
               const status = channel.status(peer.label);
               return { peerId: peer.peerId || '', peerName: peer.label, relation: peer.relation, state: status.state, encrypted: status.e2e === true, lastError: status.lastError ?? null };
             }),
@@ -355,7 +355,7 @@ export function createToolDefinitions({ instance, channel, peers, files, doctor,
       timeoutMs: 15_000,
       async execute() {
         return {
-          peers: peers.list().map((peer) => {
+          peers: peers.list().filter((peer) => channel.status(peer.label).state === 'connected').map((peer) => {
             const status = channel.status(peer.label);
             return {
               peerId: peer.peerId || '',

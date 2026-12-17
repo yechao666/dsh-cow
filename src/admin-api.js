@@ -89,7 +89,7 @@ export function createAdminHandlers(deps) {
         encrypted: status.e2e === true,
         description: status.node?.description ?? peer.capabilitySummary ?? '',
       };
-    });
+    }).filter((peer) => peer.connected);
     const pendingAsks = deps.router?.pending?.() ?? [];
     return {
       instance: {

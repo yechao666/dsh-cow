@@ -450,3 +450,27 @@ test('接收端丢弃过期帧并记死信，幂等键重复只执行一次', as
     await a.close();
   }
 });
+
+test('子节点断开即从节点表删除，父节点配置保留用于重连', async () => {
+  const a = await startAcceptor();
+  const homeB = mkdtempSync(join(tmpdir(), 'cow-offline-b-'));
+  const peersB = new PeerRegistry({ file: join(homeB, 'peers.json') });
+  peersB.upsert({ url: a.url, token: a.token, label: 'a-host', peerId: 'cods_aaaa', relation: 'parent' });
+  const b = new Channel({
+    ctx: {}, resolveConfig: () => ({ channelEnabled: true, serverEnabled: true, channelDial: 'always' }),
+    peers: peersB, instance: { peerId: 'cods_bbbb', displayName: 'B' },
+    authorize: () => null, logger: silent, home: homeB,
+  });
+  try {
+    b.start();
+    await waitFor(() => a.channel.connectedCount() === 1);
+    assert.ok(a.channel.peers.get('b-host'));
+    b.stop();
+    await waitFor(() => !a.channel.peers.get('b-host'));
+    assert.equal(a.channel.peers.get('b-host'), null);
+    assert.ok(peersB.get('a-host'), '父端配置保留用于重连');
+  } finally {
+    b.stop();
+    await a.close();
+  }
+});

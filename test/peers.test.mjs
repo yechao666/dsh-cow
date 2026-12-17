@@ -57,3 +57,14 @@ test('旧 peers.json 的 instanceId 迁移为 peerId', () => {
   assert.equal(saved.peers[0].peerId, 'cow_legacy');
   assert.equal(saved.peers[0].instanceId, undefined);
 });
+
+test('persist=false：节点只存在内存，不读取也不写 peers.json', () => {
+  const home = mkdtempSync(join(tmpdir(), 'cow-ephemeral-'));
+  const file = join(home, 'peers.json');
+  writeFileSync(file, JSON.stringify({ schema: 1, peers: [{ label: 'persisted', peerId: 'cow_old', relation: 'child' }] }));
+  const registry = new PeerRegistry({ file, persist: false });
+  assert.deepEqual(registry.list(), []);
+  registry.upsert({ url: '', label: 'online', peerId: 'cow_new', relation: 'child' });
+  assert.equal(registry.list().length, 1);
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).peers[0].peerId, 'cow_old');
+});

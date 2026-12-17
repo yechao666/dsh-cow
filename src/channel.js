@@ -588,6 +588,11 @@ export class Channel {
 
   #onClosed(state) {
     if (this.conns.get(state.label) === state) this.conns.delete(state.label);
+    // 节点不持久化：下线即从运行时节点表删除；父端配置保留用于重连，但仍不在 UI 显示。
+    const peer = this.peers?.get?.(state.label);
+    if (peer && peer.relation !== 'parent') {
+      try { this.peers.remove(state.label); } catch { /* 忽略 */ }
+    }
     // 连接断了：这条链路上还没回来的拓扑请求立即失败，不要让调用方等到超时。
     for (const [id, pending] of this.topoPending) {
       if (pending.state !== state) continue;

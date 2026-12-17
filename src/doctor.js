@@ -36,7 +36,7 @@ export function createDoctor({ instance, channel, peers, files, activity, router
   return function doctor() {
     const cfg = resolveConfig();
     const connections = channel.connections?.() ?? [];
-    const peerStates = peers.list().map((peer) => {
+    const peerStates = peers.list().filter((peer) => channel.status?.(peer.label)?.state === 'connected').map((peer) => {
       const status = channel.status?.(peer.label) ?? {};
       return {
         peerId: peer.peerId ?? '',

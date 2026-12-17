@@ -1,5 +1,5 @@
 /**
- * 出站 peer 登记表：`$DSH_HOME/cow/peers.json`。
+ * 出站 peer 登记表：默认 `$DSH_HOME/cow/peers.json`；当前 DSH 以 persist:false 运行，只保留内存节点，离线即删除。
  *
  * 每条记录是「我可以把任务派给谁」，含对端快照（能力文档），
  * 供 `cow_peers` / `cow_match` 离线使用；token 只在本机落盘 0600。
@@ -48,7 +48,8 @@ function normalizePeer(input) {
 }
 
 export class PeerRegistry {
-  constructor({ file, logger } = {}) {
+  constructor({ file, logger, persist = true } = {}) {
+    this.persist = persist !== false;
     this.file = file ?? peersPath();
     this.home = dirname(dirname(this.file));
     this.logger = logger ?? {};
@@ -59,6 +60,7 @@ export class PeerRegistry {
 
   /** 文件被 CLI 改过就重新加载（`cow enroll` 无需重启）。 */
   #maybeReload() {
+    if (!this.persist) return;
     try {
       const stamp = statSync(this.file).mtimeMs;
       if (stamp !== this.stamp) {
@@ -71,6 +73,10 @@ export class PeerRegistry {
   }
 
   load() {
+    if (!this.persist) {
+      this.peers = [];
+      return this.peers;
+    }
     const data = readJson(this.file, null);
     const list = Array.isArray(data?.peers) ? data.peers : [];
     this.peers = list.map(normalizePeer).filter(Boolean);
@@ -102,6 +108,7 @@ export class PeerRegistry {
   }
 
   save() {
+    if (!this.persist) return;
     const records = this.peers.map(({ token, ...rest }) => (
       token ? { ...rest, tokenEnc: encryptSecret(this.home, token) } : rest
     ));
